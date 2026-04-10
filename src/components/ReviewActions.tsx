@@ -1,10 +1,12 @@
 import type { ReviewActionsProps } from "../types";
+import { Button } from "./Button";
 
 export function ReviewActions({
   note,
   onNoteChange,
   onApprove,
   onFlag,
+  onRetry
 }: ReviewActionsProps) {
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4">
@@ -17,6 +19,7 @@ export function ReviewActions({
         className="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-800 outline-none ring-blue-200 focus:ring"
       />
       <div className="mt-3 flex justify-end gap-2">
+        <Button variant="green" onClick={onRetry}>Retry Verification</Button>
         <button
           type="button"
           onClick={onFlag}

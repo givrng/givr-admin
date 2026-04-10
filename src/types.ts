@@ -16,9 +16,10 @@ export interface OrganizationFields {
   verificationStatus:string;
   remark:string;
 }
+export type ButtonVariant = 'primary' | 'secondary' | 'outline'| 'green'|'disabled'|'void'|'danger';
 export interface ButtonProps {
   children: React.ReactNode;
-  variant: 'primary' | 'secondary' | 'outline'| 'green'|'disabled'|'void'|'danger';
+  variant: ButtonVariant;
   onClick?: (E?:React.MouseEvent<HTMLButtonElement>) => void;
   className?: string;
 }
@@ -94,6 +95,7 @@ export interface ReviewActionsProps {
   onNoteChange: (nextValue: string) => void;
   onApprove: () => void;
   onFlag: () => void;
+  onRetry: ()=> void;
 }
 
 export interface LoginProps{

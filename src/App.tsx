@@ -11,6 +11,7 @@ import useAuthFetch from "./hooks/useAuthFetch";
 import { PageLoader } from "./icon/icons";
 import { LucideClock, LucideInbox, LucideRefreshCcw, LucideShieldAlert, LucideShieldCheck } from 'lucide-react';
 import { useConfirmAsk } from "./hooks/useConfirm";
+import { useAlert } from "./hooks/useAlert";
 
 const statusBadgeClassMap: Record<ReviewStatus, string> = {
   Pending: "bg-amber-100 text-amber-700",
@@ -32,6 +33,7 @@ export default function App() {
   let [refreshList, setRefreshList] = useState(false);
   const {API} = useAuthFetch()
 
+  const {AlertDialog, alertMessage} = useAlert({})
   const refresh = ()=>{
     setRefreshList(!refreshList)
   }
@@ -154,6 +156,31 @@ export default function App() {
       setRefreshList(!refreshList)
       }      
      
+    }catch(err:any){
+      let status = err?.response?.status 
+      let errMsg = err?.response?.message 
+
+      if(status == 409)
+        alertMessage(errMsg)
+    }finally{
+      setIsLoading(false)
+    }
+  }
+
+    const handleRetry = async ()=>{
+    const response = await confirmAsk({
+      question: "Are you sure you want to retry automatic verification for this organization?",
+      falseAnswer: "Cancel",
+      trueAnswer: "Proceed"
+    })
+
+    try{
+      setIsLoading(true)
+      if(response){
+        await API().patch(`/review/${selectedOrganization?.id}/retry`)
+        setRefreshList(!refreshList)
+      }      
+     
     }finally{
       setIsLoading(false)
     }
@@ -179,6 +206,7 @@ export default function App() {
     <>
       {isLoading && <PageLoader/>}
       <ConfirmDialog/>
+      <AlertDialog/>
       <section className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         <MetricCard active={filter == "Pending"} setActive={()=>handleSetActive("Pending")} icon={<LucideClock className="text-amber-600 w-5 h-5"/>}  label="Pending" value={metrics.pending} />
         <MetricCard active={filter == "Approved"} setActive={()=>handleSetActive("Approved")} icon={<LucideShieldCheck className="text-emerald-600 w-5 h-5"/>} label="Approved" value={metrics.approved} />
@@ -238,6 +266,9 @@ export default function App() {
             onFlag={() => {
               updateOrganizationStatus("Rejected")
               handleReject()
+            }}
+            onRetry={()=>{
+              handleRetry()
             }}
           />
         </section>}
