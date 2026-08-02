@@ -14,6 +14,9 @@ export function Sidebar() {
       <Link to="/verify" className={linkClass(pathname, "/verify")}>
         Verification
       </Link>
+      <Link to="/certificates" className={linkClass(pathname, "/certificates")}>
+        Certificates
+      </Link>
 
     </nav>
   );

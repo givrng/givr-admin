@@ -108,3 +108,55 @@ export interface ReviewProps{
   review:string;
   isApproved:boolean;
 }
+
+// Certificate-related types
+export interface CertificateDto {
+  certId: string;
+  certUrl: string;
+  organizationName: string;
+  projectTitle: string;
+  issuedAt: string;
+}
+
+export interface PageMeta {
+  size: number;
+  number: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface ParticipationDto {
+  id: number;
+  status: string;
+  project: {
+    id: number;
+    title: string;
+    organization?: {
+      name: string;
+    };
+    endDate: string;
+  };
+  volunteer: {
+    firstname?: string;
+    middleName?: string;
+    lastname?: string;
+    email?: string;
+    profileUrl?: string;
+    location?: {
+      state: string;
+      lga: string;
+    };
+  };
+  reviewable?: boolean;
+  reason?: string;
+  endDate?: string;
+}
+
+export interface PagedModelParticipationDto {
+  content: ParticipationDto[];
+  page: PageMeta;
+}
+
+export interface BatchCertificateRequest {
+  participants: number[];
+}

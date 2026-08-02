@@ -6,6 +6,7 @@ import { AppShell } from "./layout/AppShell";
 import { LoginPage } from "./pages/LoginPage";
 import { UnauthorizedPage } from "./pages/UnauthorizedPage";
 import { VerificationPage } from "./pages/VerificationPage";
+import { CertificatesPage } from "./pages/CertificatesPage";
 import "./index.css";
 import { AuthenticatedFlagProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./routes/RequireAuth";
@@ -22,6 +23,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             <Route element={<AppShell />}>
               <Route path="/verify" element={<RequireAuth>
                 <VerificationPage/>
+              </RequireAuth>} />
+              <Route path="/certificates" element={<RequireAuth>
+                <CertificatesPage/>
               </RequireAuth>} />
             </Route>
           </Route>
