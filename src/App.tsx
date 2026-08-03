@@ -31,7 +31,7 @@ export default function App() {
   const [filter, setFilter] = useState<ReviewStatus>("Pending")
   const [isLoading, setIsLoading] = useState(false)
   let [refreshList, setRefreshList] = useState(false);
-  const {API} = useAuthFetch()
+  const {api} = useAuthFetch()
 
   const {AlertDialog, alertMessage} = useAlert({})
   const refresh = ()=>{
@@ -42,7 +42,7 @@ export default function App() {
     const fetchOrganizations = async ()=>{
     try{
       setIsLoading(true)
-      let response = await API().get("") 
+      let response = await api.get("") 
       setOrganizations(
       response.data.map((org: any) => ({
         ...org,
@@ -148,7 +148,7 @@ export default function App() {
     try{
       setIsLoading(true)
       if(response){
-        await API().post("/review", {
+        await api.post("/review", {
         isApproved: isApproved,
         sessionId: selectedId,
         reason: selectedOrganization?.reviewNote
@@ -177,7 +177,7 @@ export default function App() {
     try{
       setIsLoading(true)
       if(response){
-        await API().patch(`/review/${selectedOrganization?.id}/retry`)
+        await api.patch(`/review/${selectedOrganization?.id}/retry`)
         setRefreshList(!refreshList)
       }      
      

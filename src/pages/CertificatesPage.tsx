@@ -26,7 +26,7 @@ import {
 const PAGE_SIZE = 30;
 
 export function CertificatesPage() {
-  const { API } = useAuthFetch();
+  const {api} = useAuthFetch();
   const { confirmAsk, ConfirmDialog } = useConfirmAsk();
   const { alertMessage, AlertDialog } = useAlert({});
 
@@ -46,7 +46,7 @@ export function CertificatesPage() {
     async (page: number) => {
       try {
         setIsLoading(true);
-        const response = await API().get<PagedModelParticipationDto>(
+        const response = await api.get<PagedModelParticipationDto>(
           `/certificate/pending?page=${page}&size=${PAGE_SIZE}`
         );
         const data = response.data;
@@ -59,7 +59,7 @@ export function CertificatesPage() {
         setIsLoading(false);
       }
     },
-    [API, alertMessage]
+    [api, alertMessage]
   );
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export function CertificatesPage() {
 
     try {
       setIsApproving(true);
-      await API().patch(`/certificate/${participantId}/approve`);
+      await api.patch(`/certificate/${participantId}/approve`);
       setParticipants((prev) => prev.filter((p) => p.id !== participantId));
       setPageMeta((prev) => ({
         ...prev,
@@ -142,9 +142,9 @@ export function CertificatesPage() {
       };
 
       if (selectedIds.size === 1) {
-        await API().patch(`/certificate/${body.participants[0]}/approve`);
+        await api.patch(`/certificate/${body.participants[0]}/approve`);
       } else {
-        await API().patch("/certificate/approve", body);
+        await api.patch("/certificate/approve", body);
       }
 
       setParticipants((prev) =>

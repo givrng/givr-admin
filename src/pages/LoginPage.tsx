@@ -17,13 +17,13 @@ export function LoginPage() {
   const auth = useVerifyAuth()
   const [isLoading, setIsloading] = useState(false)
 
-  const {API} = useAuthFetch()
+  const {api} = useAuthFetch()
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try{
       setIsloading(true)
-      await API().post("/auth/verify-otp", formFields, {withCredentials:true})
+      await api.post("/auth/verify-otp", formFields, {withCredentials:true})
       auth?.signin()
       navigate("/verify", { replace: true });
     }finally{
@@ -35,7 +35,7 @@ export function LoginPage() {
     event.preventDefault();
     try{
       setIsloading(true)
-      await API().post("/auth/request-otp", formFields) 
+      await api.post("/auth/request-otp", formFields) 
       setOtpRequested(true)
     }finally{
       setIsloading(false)

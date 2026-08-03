@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import axios, { AxiosError, type AxiosRequestConfig, type AxiosResponse } from "axios";
 
 interface PendindRequest {
@@ -37,78 +38,78 @@ export default function useAuthFetch(){
         return 10;
     }
     
-    const API = ()=>{
-        let isRefreshing = false
-        let requestQueue:PendindRequest[] = []
+    // Memoize the axios instance so its identity is stable across renders.
+    // This lets consumers call `api.get/post/patch(...)` instead of `API().get(...)`.
+    const api = useMemo(() => {
+        let isRefreshing = false;
+        let requestQueue: PendindRequest[] = [];
 
         const instance = axios.create({
             baseURL: `${ApiBaseUrl}/admin`,
             timeout: 5000,
             headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
             },
-            withCredentials: true
-        })
+            withCredentials: true,
+        });
 
+        const processQueue = (error: unknown) => {
+            requestQueue.forEach((p) => {
+                if (error) p.reject(error);
+                else p.resolve(error);
+            });
+            requestQueue = [];
+        };
 
-        const processQueue = (error:unknown)=>{
-            requestQueue.forEach((p)=>{
-                if(error)
-                    p.reject(error)
-                else
-                    p.resolve(error)
-            })
-            requestQueue = []
-        }
+        instance.interceptors.response.use(
+            (response) => response,
+            async (error: AxiosError) => {
+                const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
+                if (error.response?.status !== 403) {
+                    return Promise.reject(error);
+                }
 
-        instance.interceptors.response.use((response)=>response, async (error:AxiosError)=>{
+                if (error.config?.url?.includes("/auth/refresh")) {
+                    return Promise.reject(error);
+                }
 
-            const originalRequest = error.config as AxiosRequestConfig & {_retry?:boolean}
+                if (originalRequest._retry) return Promise.reject(error);
 
-            if(error.response?.status !==403){
-                return Promise.reject(error)
+                if (isRefreshing) {
+                    return new Promise<AxiosResponse>((resolve, reject) => {
+                        requestQueue.push({ resolve, reject });
+                    })
+                        .then(() => instance(originalRequest))
+                        .catch((err) => Promise.reject(err));
+                }
+
+                originalRequest._retry = true;
+                isRefreshing = true;
+
+                try {
+                    await instance.get("/auth/refresh", {
+                        baseURL: ApiBaseUrl,
+                        withCredentials: true,
+                    });
+
+                    processQueue(null);
+
+                    return instance(originalRequest);
+                } catch (refreshErr) {
+                    processQueue(refreshErr);
+                    return Promise.reject(refreshErr);
+                } finally {
+                    isRefreshing = false;
+                }
             }
+        );
 
-            if(error.config?.url?.includes("/auth/refresh")){
-                return Promise.reject(error)
-            }
-
-            if(originalRequest._retry)
-                return Promise.reject(error)
-
-            if(isRefreshing){
-                return new Promise<AxiosResponse>((resolve, reject)=>{
-                    requestQueue.push({resolve, reject})
-                })
-                .then(()=>instance(originalRequest))
-                .catch((err)=>Promise.reject(err))
-            }
-            originalRequest._retry = true;
-            isRefreshing = true;
-
-            try{
-                await instance.get("/auth/refresh", {
-                    baseURL: ApiBaseUrl,
-                    withCredentials:true
-                })
-
-                processQueue(null)
-                
-                return instance(originalRequest)
-            }catch(refreshErr){
-                processQueue(refreshErr)
-                return Promise.reject(refreshErr)
-            }finally{
-                isRefreshing = false;
-            }
-        })
-
-        return instance
-    }
+        return instance;
+    }, [ApiBaseUrl]);
 
    const Logout = async ()=>{
-        await API().post("/logout", null)
+        await api.post("/logout", null)
    }
-    return {API, Logout, authFetch };
+    return {api, Logout, authFetch };
 }

@@ -15,11 +15,11 @@ export const AuthenticatedFlagProvider: React.FC<{children:React.ReactNode}> = (
     const [isAuthenticated, setIsAuthenicated] = useState<Boolean>(false);
     const [authChecked, setAuthChecked] = useState<boolean>(false);
 
-    const {API} = useAuthFetch()
+    const {api} = useAuthFetch()
 
     const verify = async ()=>{
         try{
-            await API().get(`/verify`)
+            await api.get(`/verify`)
             
             setIsAuthenicated(true)
         }catch{
