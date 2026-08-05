@@ -50,8 +50,19 @@ export function CertificatesPage() {
           `/certificate/pending?page=${page}&size=${PAGE_SIZE}`
         );
         const data = response.data;
-        setParticipants(data.content);
-        setPageMeta(data.page);
+
+        if (data.content.length === 0 && data.page.number > 0) {
+          const previousPage = data.page.number - 1;
+          const previousResponse = await api.get<PagedModelParticipationDto>(
+            `/certificate/pending?page=${previousPage}&size=${PAGE_SIZE}`
+          );
+          setParticipants(previousResponse.data.content);
+          setPageMeta(previousResponse.data.page);
+        } else {
+          setParticipants(data.content);
+          setPageMeta(data.page);
+        }
+
         setSelectedIds(new Set());
       } catch {
         alertMessage("Failed to load pending certificates.");
@@ -107,16 +118,7 @@ export function CertificatesPage() {
     try {
       setIsApproving(true);
       await api.patch(`/certificate/${participantId}/approve`);
-      setParticipants((prev) => prev.filter((p) => p.id !== participantId));
-      setPageMeta((prev) => ({
-        ...prev,
-        totalElements: prev.totalElements - 1,
-      }));
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(participantId);
-        return next;
-      });
+      await fetchPendingCertificates(currentPage);
       alertMessage("Certificate issued successfully.");
     } catch {
       alertMessage("Failed to approve certificate.");
@@ -147,13 +149,7 @@ export function CertificatesPage() {
         await api.patch("/certificate/approve", body);
       }
 
-      setParticipants((prev) =>
-        prev.filter((p) => !selectedIds.has(p.id))
-      );
-      setPageMeta((prev) => ({
-        ...prev,
-        totalElements: prev.totalElements - selectedIds.size,
-      }));
+      await fetchPendingCertificates(currentPage);
       setSelectedIds(new Set());
       alertMessage(
         `${selectedIds.size} certificate${selectedIds.size > 1 ? "s" : ""} issued successfully.`
