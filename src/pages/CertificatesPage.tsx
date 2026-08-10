@@ -47,14 +47,14 @@ export function CertificatesPage() {
       try {
         setIsLoading(true);
         const response = await api.get<PagedModelParticipationDto>(
-          `/certificate/pending?page=${page}&size=${PAGE_SIZE}`
+          `/certificate/pending?page=${page}&size=${PAGE_SIZE}&_t=${Date.now()}`
         );
         const data = response.data;
 
         if (data.content.length === 0 && data.page.number > 0) {
           const previousPage = data.page.number - 1;
           const previousResponse = await api.get<PagedModelParticipationDto>(
-            `/certificate/pending?page=${previousPage}&size=${PAGE_SIZE}`
+            `/certificate/pending?page=${previousPage}&size=${PAGE_SIZE}&_t=${Date.now()}`
           );
           setParticipants(previousResponse.data.content);
           setPageMeta(previousResponse.data.page);
@@ -115,12 +115,22 @@ export function CertificatesPage() {
     });
     if (!confirmed) return;
 
+    // Optimistic removal — immediately remove from pending UI
+    setParticipants((prev) => prev.filter((p) => p.id !== participantId));
+    setPageMeta((prev) => ({
+      ...prev,
+      totalElements: Math.max(0, prev.totalElements - 1),
+    }));
+
     try {
       setIsApproving(true);
       await api.patch(`/certificate/${participantId}/approve`);
+      // Re-fetch to sync with server reality
       await fetchPendingCertificates(currentPage);
       alertMessage("Certificate issued successfully.");
     } catch {
+      // Roll back optimistic removal on failure
+      await fetchPendingCertificates(currentPage);
       alertMessage("Failed to approve certificate.");
     } finally {
       setIsApproving(false);
@@ -130,31 +140,46 @@ export function CertificatesPage() {
   const approveBatch = async () => {
     if (selectedIds.size === 0) return;
 
+    // Capture values BEFORE optimistic removal and set clearing
+    const count = selectedIds.size;
+    const idsToApprove = Array.from(selectedIds);
+
     const confirmed = await confirmAsk({
-      question: `Issue certificates to ${selectedIds.size} volunteer${selectedIds.size > 1 ? "s" : ""}? This cannot be undone.`,
+      question: `Issue certificates to ${count} volunteer${count > 1 ? "s" : ""}? This cannot be undone.`,
       trueAnswer: "Approve All",
       falseAnswer: "Cancel",
     });
     if (!confirmed) return;
 
+    // Optimistic removal — immediately remove approved items from pending UI
+    const approvedSet = new Set(idsToApprove);
+    setParticipants((prev) => prev.filter((p) => !approvedSet.has(p.id)));
+    setPageMeta((prev) => ({
+      ...prev,
+      totalElements: Math.max(0, prev.totalElements - count),
+    }));
+    setSelectedIds(new Set());
+
     try {
       setIsApproving(true);
       const body: BatchCertificateRequest = {
-        participants: Array.from(selectedIds),
+        participants: idsToApprove,
       };
 
-      if (selectedIds.size === 1) {
+      if (count === 1) {
         await api.patch(`/certificate/${body.participants[0]}/approve`);
       } else {
         await api.patch("/certificate/approve", body);
       }
 
+      // Re-fetch to sync with server reality
       await fetchPendingCertificates(currentPage);
-      setSelectedIds(new Set());
       alertMessage(
-        `${selectedIds.size} certificate${selectedIds.size > 1 ? "s" : ""} issued successfully.`
+        `${count} certificate${count > 1 ? "s" : ""} issued successfully.`
       );
     } catch {
+      // Roll back optimistic removal on failure
+      await fetchPendingCertificates(currentPage);
       alertMessage("Failed to approve certificates in batch.");
     } finally {
       setIsApproving(false);

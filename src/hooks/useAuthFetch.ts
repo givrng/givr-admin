@@ -49,6 +49,8 @@ export default function useAuthFetch(){
             timeout: 5000,
             headers: {
                 "Content-Type": "application/json",
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
             },
             withCredentials: true,
         });
