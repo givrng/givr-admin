@@ -7,6 +7,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { UnauthorizedPage } from "./pages/UnauthorizedPage";
 import { VerificationPage } from "./pages/VerificationPage";
 import { CertificatesPage } from "./pages/CertificatesPage";
+import { InitiativesPage } from "./pages/InitiativesPage";
 import "./index.css";
 import { AuthenticatedFlagProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./routes/RequireAuth";
@@ -26,6 +27,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               </RequireAuth>} />
               <Route path="/certificates" element={<RequireAuth>
                 <CertificatesPage/>
+              </RequireAuth>} />
+              <Route path="/initiatives" element={<RequireAuth>
+                <InitiativesPage/>
               </RequireAuth>} />
             </Route>
           </Route>

@@ -160,3 +160,51 @@ export interface PagedModelParticipationDto {
 export interface BatchCertificateRequest {
   participants: number[];
 }
+
+// Initiative review (GET /admin/verifications/initiatives, PATCH /admin/verifications/initiatives/{id}/review)
+export type InitiativeReviewStatus = "Pending" | "Approved" | "Rejected";
+
+export interface InitiativeNeed {
+  resource: string;
+  quantity: number;
+}
+
+export interface InitiativeDto {
+  id: number;
+  title: string;
+  description?: string;
+  categories?: string[];
+  status: string;
+  reviewStatus?: InitiativeReviewStatus | null;
+  location?: { state?: string; lga?: string };
+  address?: string;
+  startDate?: string;
+  endDate?: string;
+  applicationDeadline?: string;
+  attendanceHours?: { from?: string; to?: string };
+  maxVolunteers?: number;
+  requiredSkills?: string[];
+  specialRequirements?: string;
+  items?: InitiativeNeed[];
+  services?: InitiativeNeed[];
+  media?: { mediaType?: string; mediaUrl?: string } | null;
+  projectFlierUrl?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  creator?: {
+    individual?: { volunteerId?: string; firstname?: string; middleName?: string; lastname?: string } | null;
+    organization?: { name?: string } | null;
+  } | null;
+}
+
+export interface PagedModelInitiativeDto {
+  content: InitiativeDto[];
+  page: PageMeta;
+}
+
+/** Body of PATCH /admin/verifications/initiatives/{projectId}/review. `reason` is required (min 1) and is emailed to the creator */
+export interface InitiativeReviewRequest {
+  projectId: number;
+  isApproved: boolean;
+  reason: string;
+}
