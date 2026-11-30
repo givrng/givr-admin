@@ -55,42 +55,77 @@ export interface MetricCardProps {
   setActive: ()=>void;
 }
 
+// Verification review: individuals and organizations come from different endpoints with different shapes,
+// so both are turned into a VerificationItem (see src/verifications.ts) and the page renders that.
+export type VerificationKind = "Individual" | "Organization";
+
+export interface DetailRow {
+  label: string;
+  value: string;
+}
+
+export interface VerificationItem {
+  /** Unique within one kind; used for selection */
+  id: string;
+  /** Sent as sessionId to POST /admin/review and PATCH /admin/review/{sessionId}/retry */
+  sessionId: number;
+  kind: VerificationKind;
+  name: string;
+  reviewStatus: ReviewStatus;
+  reviewNote?: string;
+  details: DetailRow[];
+  document?: { title: string; url: string; alt: string };
+}
+
+/** GET /admin/verifications/individual (VolunteerVerificationSessionDto) */
+export interface IndividualVerificationSessionDto {
+  verificationSessionId: number;
+  idType?: string;
+  idNumber?: string;
+  firstname?: string;
+  middleName?: string;
+  lastname?: string;
+  individualLogo?: string;
+  remark?: string;
+  dateOfBirth?: string;
+  verificationStatus?: VerificationStatus;
+}
+
+export interface PagedModel<T> {
+  content: T[];
+  page: PageMeta;
+}
+
 export interface QueueItemProps {
-  organization: Organization;
+  item: VerificationItem;
   isActive: boolean;
   onSelect: (id: string) => void;
 }
 
 export interface SubmittedDetailsListProps {
-  fields: OrganizationFields;
+  rows: DetailRow[];
 }
 
 export interface ComparisonPanelProps {
   title: string;
-  fields: OrganizationFields;
-}
-export interface ComparisonModalProps{ 
-  isOpen: boolean;
-  organization: Organization;
-  onClose: ()=>void; 
+  rows: DetailRow[];
 }
 
-export interface SubmittedDetailsListProps{
-  fields: OrganizationFields;
-}
 export interface CacDocumentPanelProps {
+  title: string;
   imageUrl: string;
-  organizationName: string;
+  alt: string;
   onPreview: () => void;
 }
 
 export interface ComparisonModalProps {
   isOpen: boolean;
-  organization: Organization ;
+  item: VerificationItem;
   onClose: () => void;
 }
 
 export interface ReviewActionsProps {
+  approveLabel: string;
   note: string;
   onNoteChange: (nextValue: string) => void;
   onApprove: () => void;

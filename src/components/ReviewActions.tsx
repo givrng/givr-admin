@@ -2,6 +2,7 @@ import type { ReviewActionsProps } from "../types";
 import { Button } from "./Button";
 
 export function ReviewActions({
+  approveLabel,
   note,
   onNoteChange,
   onApprove,
@@ -15,7 +16,7 @@ export function ReviewActions({
         value={note}
         onChange={(event) => onNoteChange(event.target.value)}
         rows={4}
-        placeholder="Add findings from document checks, signature validation, and address verification..."
+        placeholder="Add your findings. Required when flagging: it is sent as the reason."
         className="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-800 outline-none ring-blue-200 focus:ring"
       />
       <div className="mt-3 flex justify-end gap-2">
@@ -32,7 +33,7 @@ export function ReviewActions({
           onClick={onApprove}
           className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white"
         >
-          Approve organization
+          {approveLabel}
         </button>
       </div>
     </article>
